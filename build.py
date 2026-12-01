@@ -679,10 +679,12 @@ def landing(r):
 <pre>curl -sL {SKILLS_REPO}/archive/refs/heads/main.tar.gz | tar -xz -C ~/.claude/skills --strip-components=2 mosofin-finance-skills-main/skills/{e(s)}</pre>
 <p><a href="{SKILLS_REPO}/tree/main/skills/{e(s)}">Read the skill on GitHub →</a></p>"""
     else:
-        use = (f'<p><b>In review.</b> This skill belongs to the MosoFin finance skills library, '
-               f'<a href="{SKILLS_REPO}">MosoFin/mosofin-finance-skills</a>. The improved version these explainers '
-               f'describe is not on the repository yet, so there is nothing to install. Once merged it will be at '
-               f'<code>skills/{e(s)}</code>.</p>')
+        # A skill that is not on the skills repository main gets no repository link. The panel points to its guides.
+        guides = {"plain": "the plain guide", "learn": "the step-by-step guide"}
+        links = [f'<a href="{k}.html">{v}</a>' for k, v in guides.items() if r[k] == "published"]
+        use = ("<p>This skill is new in the MosoFin finance skills library. "
+               + (f'To see what it checks and how, read {" and ".join(links)}.' if links
+                  else "Its guides are in review.") + "</p>")
     meta = []
     if r["sources"]: meta.append(f'{e(r["sources"])} outside sources cited')
     if r["verified"]: meta.append(f'last verified {e(r["verified"])}')
@@ -698,7 +700,7 @@ def landing(r):
   <div class="cards">{"".join(cards)}</div>
 </section>
 <section>
-  <h2>Use the skill</h2>
+  <h2>{"Use the skill" if r["skill_status"] == "shipped" else "How the skill works"}</h2>
   <div class="panel">{use}</div>
 </section>
 <footer>{" · ".join(meta) or "Explainers not yet verified"}. {e(r["notes"])}</footer>"""
