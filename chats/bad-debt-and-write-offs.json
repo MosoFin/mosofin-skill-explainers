@@ -1,0 +1,51 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, receivables at 30 September 2025, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "Is our bad debt allowance big enough? And should we write off the old invoices?"},
+    {"role": "agent", "text": "I can check both. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Which company, and which period end?",
+       "Which framework: US GAAP (CECL), IFRS 9, or local rules with an aged-percentage method?",
+       "Do you know of any customer in insolvency, in dispute, or with a changed credit position?",
+       "Who may approve a write-off, and up to what amount?",
+       "Under CECL or IFRS 9, what view of the future applies? And which tax country?"
+     ]},
+    {"role": "user", "text": "I'll upload. Northbrook Trading Ltd, 30 September 2025. US GAAP, and our policy bases the allowance on age. I don't know of any problem customers. We have no approval matrix.",
+     "attach": ["ar_aging_detail_2025-09-30.csv", "customer_payment_history_12m.csv", "trial_balance_2025-09-30.csv", "accounting_policies.md", "ar_aging_detail_2025-09-30_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and period?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["ar_aging_detail_2025-09-30.csv", "Open invoices at 30 September, $798,360", "Accepted"],
+         ["customer_payment_history_12m.csv", "Paid invoices, last 12 months", "Accepted"],
+         ["trial_balance_2025-09-30.csv", "Trial balance, allowance $9,000 in account 1150", "Accepted"],
+         ["accounting_policies.md", "US GAAP, allowance based on age", "Accepted"],
+         ["ar_aging_detail_2025-09-30_final.csv", "A staff rota. It has no invoices", "Rejected"]
+       ]},
+     "after": "One thing is missing. I need three to five years of write-offs and recoveries, or loss rates that you state as yours. Without them, I cannot compute a new allowance."},
+    {"role": "agent", "text": "Here is my plan. I review **Northbrook Trading Ltd**'s receivables at **30 September 2025** under **US GAAP**, with the allowance based on age, from **your uploads**. You know of no problem customers, and you named no approver. So I list write-offs as candidates only. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead. We don't have a write-off history."},
+    {"role": "tool", "label": "Read the four accepted files", "tag": "read-only",
+     "calls": ["ar_aging_detail_2025-09-30.csv", "customer_payment_history_12m.csv", "trial_balance_2025-09-30.csv", "accounting_policies.md"]},
+    {"role": "agent", "text": "First, the ageing ties to your books. The six age bands add to **$798,360**, the same as account 1100.",
+     "card": {"type": "table", "title": "Receivables by age, 30 September 2025", "head": ["Age band", "Balance"],
+       "rows": [["Not yet due", "$425,953"], ["1 to 30 days", "$200,127"], ["31 to 60 days", "$72,046"], ["61 to 90 days", "$48,031"], ["91 to 120 days", "$48,200"], ["Over 120 days", "$4,003"]]},
+     "after": "Calder Print has a credit memo of **$2,150** that is not applied to its $32,020 invoice. That is a billing item, not a bad debt."},
+    {"role": "agent", "text": "Your allowance is **$9,000**. That is 1.13% of all receivables, and 17.2% of the $52,203 over 90 days. I cannot say if it is enough. With no write-off history, I have no loss rates, and I never assume one. So I compute no new allowance."},
+    {"role": "agent", "text": "Two balances need a closer look. They are candidates, not write-offs.",
+     "card": {"type": "table", "title": "Write-off candidates", "head": ["Customer", "Balance", "Why I flag it", "Reason to write off"],
+       "rows": [
+         ["Foxhall Garden Centres, INV-20907", "$4,003", "130 days overdue", "None known"],
+         ["Harlow Fabrication, INV-20418", "$48,200", "95 days overdue. A later invoice was paid first", "None known"]
+       ]},
+     "after": "Age alone is no reason to write off a balance. Harlow owes 31.1% of all receivables and pays later each time. Is there a dispute on INV-20418?"},
+    {"role": "user", "text": "I'm not sure. I'll ask our sales team about Harlow."},
+    {"role": "agent", "text": "Good. Until a reason and an approver exist, I propose no write-off and no tax entry. I post nothing. Do you want the workpaper as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is **BadDebt_Allowance_2025-09.xlsx**. It says that no loss rates were derived, and why. A person signs off the review.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Reviewed by", ""]]},
+     "after": "Do you want me to save your settings for next time?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved the framework, US GAAP with the allowance based on age, and that the loss rates still need a source. I did not save the balances."}
+  ]
+}
