@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working Capital Optimization Anatomy | MosoFin</title>
+<meta name="description" content="How the working capital skill is built: the card, six reference files, the run stage by stage, its source, the simulation and four open doubts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root{
+    --ground:#f6f8f7; --panel:#ffffff; --ink:#101a16; --muted:#5c6b65; --faint:#84948d;
+    --rule:#dde5e1; --rule-strong:#c3cfc9;
+    --mosofin:#0b8f5a; --mosofin-soft:#e4f3ec;
+    --manual:#a06a12; --manual-soft:#f7eeda;
+    --high:#b3261e; --high-soft:#fbe9e7;
+    --med:#a06a12;  --med-soft:#f7eeda;
+    --low:#4d6a8a;  --low-soft:#e8eef5;
+    --shadow:0 1px 2px rgba(16,26,22,.05), 0 8px 24px -16px rgba(16,26,22,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0c110f; --panel:#141b18; --ink:#e7ede9; --muted:#9aa8a2; --faint:#71817a;
+      --rule:#25302b; --rule-strong:#33403a;
+      --mosofin:#3fc48b; --mosofin-soft:#122c21;
+      --manual:#d9a34e; --manual-soft:#2c2312;
+      --high:#ef8a80; --high-soft:#311715;
+      --med:#d9a34e;  --med-soft:#2c2312;
+      --low:#8fb0d4;  --low-soft:#16212d;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0c110f; --panel:#141b18; --ink:#e7ede9; --muted:#9aa8a2; --faint:#71817a;
+    --rule:#25302b; --rule-strong:#33403a;
+    --mosofin:#3fc48b; --mosofin-soft:#122c21;
+    --manual:#d9a34e; --manual-soft:#2c2312;
+    --high:#ef8a80; --high-soft:#311715;
+    --med:#d9a34e;  --med-soft:#2c2312;
+    --low:#8fb0d4;  --low-soft:#16212d;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:56px 16px 96px;display:flex;flex-direction:column;gap:56px}
+  @media (min-width:700px){.wrap{padding-left:28px;padding-right:28px}}
+  header{display:flex;flex-direction:column;gap:14px;padding-bottom:30px;border-bottom:1px solid var(--rule)}
+  .eyebrow,h2,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mosofin)}
+  h1{margin:0;font-size:clamp(30px,4.4vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+  .lede{margin:0;max-width:64ch;color:var(--muted);font-size:17px}
+  h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+  .sec-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+  section{display:flex;flex-direction:column;gap:18px}
+  p{margin:0;max-width:66ch}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+  .stat .k{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .s{font-size:13.5px;color:var(--muted)}
+  figure{margin:0;display:flex;flex-direction:column;gap:14px}
+  .canvas{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:22px 16px;overflow-x:auto;box-shadow:var(--shadow)}
+  .canvas svg{display:block;width:100%;min-width:760px;height:auto}
+  figcaption{color:var(--muted);font-size:14.5px;max-width:72ch}
+  .findings{display:flex;flex-direction:column;gap:12px}
+  .f{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--rule-strong);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:110px 1fr;gap:6px 16px}
+  .f.high{border-left-color:var(--high)} .f.med{border-left-color:var(--med)} .f.low{border-left-color:var(--low)}
+  .sev{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 0;border-radius:4px;text-align:center;align-self:start}
+  .high .sev{background:var(--high-soft);color:var(--high)} .med .sev{background:var(--med-soft);color:var(--med)} .low .sev{background:var(--low-soft);color:var(--low)}
+  .f h3{margin:0;font-size:16.5px;font-weight:600;line-height:1.35}
+  .f .body{grid-column:2;display:flex;flex-direction:column;gap:6px}
+  .f p{font-size:14.5px;color:var(--muted)}
+  .f .where{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint)}
+  .f .fix{font-size:14.5px;color:var(--ink)}
+  .f .fix b{color:var(--mosofin);font-weight:600}
+  .f.done{border-left-color:var(--mosofin)}
+  .f.done .sev{background:var(--mosofin-soft);color:var(--mosofin)}
+  .f.done.high .sev{background:var(--high-soft);color:var(--high)}
+  .f.done.med .sev{background:var(--med-soft);color:var(--med)}
+  .f.done.low .sev{background:var(--low-soft);color:var(--low)}
+  .f.add{border-left-color:var(--low)}
+  .f blockquote{margin:2px 0;padding:8px 12px;border-left:2px solid var(--rule-strong);font-size:14.5px;color:var(--ink);font-style:italic;max-width:66ch}
+  .f cite{display:block;margin-top:4px;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+  .f cite a{color:var(--mosofin)}
+  .f .sev{padding:3px 6px;white-space:nowrap}
+  @media (max-width:560px){.f{grid-template-columns:1fr}.f .body{grid-column:1}}
+  .pass{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+  .pass li{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:14.5px;display:flex;gap:10px}
+  .pass .ok{color:var(--mosofin);font-family:"IBM Plex Mono",monospace;font-size:12px;padding-top:2px}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--mosofin-soft);color:var(--mosofin);padding:1px 5px;border-radius:4px}
+  .tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+  th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td .kind{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;white-space:nowrap;background:var(--low-soft);color:var(--low)}
+  td .kind.auth{background:var(--mosofin-soft);color:var(--mosofin)} td .kind.prac{background:var(--med-soft);color:var(--med)}
+  td code{white-space:normal}
+  footer{border-top:1px solid var(--rule);padding-top:22px;color:var(--faint);font-size:13.5px}
+</style>
+
+<div class="wrap">
+  <nav aria-label="Breadcrumb" style="display:flex;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:-36px;color:var(--muted)"><a href="./" style="color:inherit">← Working capital optimization</a><span aria-hidden="true">·</span><a href="../../" style="color:inherit">All skills</a></nav>
+
+<header>
+  <div class="eyebrow">working-capital-optimization · fork Travisliang001/mosofin-finance-skills, main bc4f4d0 · last changed in 8908242, 15 Nov 2026 · read 30 Nov 2026</div>
+  <h1>The structure of the working capital skill, and what it does</h1>
+  <p class="lede">The skill is a 140-line card and six reference files, 1,151 lines in all. It exists only in the fork. It is not on main of MosoFin/mosofin-finance-skills. Two rules set it apart. It splits a rise in working capital into growth and slippage before it calls anything a problem. And it never shows a cash figure without the trade-off beside it. This page shows how the files connect, the run stage by stage and the source behind each step. It also shows what the fork's simulation proved and what nobody tested yet.</p>
+</header>
+
+<section>
+  <div class="stats">
+    <div class="stat"><span class="k">Card</span><span class="v">140</span><span class="s">lines in SKILL.md, with six stages</span></div>
+    <div class="stat"><span class="k">Reference files</span><span class="v">6</span><span class="s">1,011 lines. method.md is the largest at 443</span></div>
+    <div class="stat"><span class="k">Verdicts</span><span class="v">77 · 3 · 54</span><span class="s">[auto] · [gated] · [manual] tags in the reference files</span></div>
+    <div class="stat"><span class="k">Simulation</span><span class="v">4/4</span><span class="s">expected findings, upload path, round 2</span></div>
+    <div class="stat"><span class="k">Doubts</span><span class="v">4 open</span><span class="s">Three from the simulation, one from the read-back example</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Construction</h2>
+  <p class="sec-title">One card, six files behind it</p>
+  <figure>
+    <div class="canvas">
+      <svg viewBox="0 0 920 420" role="img" aria-label="SKILL.md is a 140-line card with the rules and six stages. The rules point to mosofin-protocol.md, 332 lines. Stage 2 points to gates.md, 111 lines. Stages 3 to 6 point to method.md, 443 lines. Stage 4 also points to edge-cases.md, 29 lines. Stage 5 also points to output.md, 36 lines. overview.md, 60 lines, is read when needed.">
+        <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>
+        <rect x="30" y="20" width="270" height="380" rx="10" fill="var(--mosofin-soft)" stroke="var(--mosofin)"/>
+        <text x="48" y="48" font-family="'IBM Plex Mono',monospace" font-size="11" letter-spacing="1.3" font-weight="600" fill="var(--mosofin)">SKILL.MD · THE CARD · 140</text>
+        <g font-family="Archivo,sans-serif" font-size="13.5" fill="var(--ink)">
+          <text x="48" y="78" font-weight="600">Where the cash is trapped</text>
+          <text x="48" y="112" font-weight="600">Rules that never bend</text>
+          <text x="48" y="152" font-weight="600">Stage 1 · Intake, questions A to F</text>
+          <text x="48" y="192">Stage 2 · Gates 0–3, Mosofin path</text>
+          <text x="48" y="232">Stage 3 · The cycle, split</text>
+          <text x="48" y="272">Stage 4 · AR, stock, AP diagnosis</text>
+          <text x="48" y="312">Stage 5 · Levers and trade-offs</text>
+          <text x="48" y="352">Stage 6 · Offer to save</text>
+        </g>
+        <line x1="44" y1="132" x2="286" y2="132" stroke="var(--mosofin)" stroke-opacity=".35"/>
+        <g font-family="'IBM Plex Mono',monospace" font-size="12">
+<g><rect x="580" y="24" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="24" width="157" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="49" fill="var(--ink)">mosofin-protocol.md</text><text x="878" y="49" text-anchor="end" fill="var(--faint)">332</text></g>
+<g><rect x="580" y="78" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="78" width="53" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="103" fill="var(--ink)">gates.md</text><text x="878" y="103" text-anchor="end" fill="var(--faint)">111</text></g>
+<g><rect x="580" y="132" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="132" width="210" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="157" fill="var(--ink)">method.md</text><text x="878" y="157" text-anchor="end" fill="var(--faint)">443</text></g>
+<g><rect x="580" y="186" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="186" width="16" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="211" fill="var(--ink)">edge-cases.md</text><text x="878" y="211" text-anchor="end" fill="var(--faint)">29</text></g>
+<g><rect x="580" y="240" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="240" width="17" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="265" fill="var(--ink)">output.md</text><text x="878" y="265" text-anchor="end" fill="var(--faint)">36</text></g>
+<g><rect x="580" y="294" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="294" width="28" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="319" fill="var(--ink)">overview.md</text><text x="878" y="319" text-anchor="end" fill="var(--faint)">60</text></g>
+        </g>
+        <g stroke="var(--faint)" stroke-width="1.3" fill="none" marker-end="url(#a1)">
+          <path d="M300 108 C440 108 440 44 576 44"/>
+          <path d="M300 188 C440 188 440 98 576 98"/>
+          <path d="M300 228 C440 228 440 152 576 152"/>
+          <path d="M300 268 C440 268 440 206 576 206"/>
+          <path d="M300 308 C440 308 440 260 576 260"/>
+        </g>
+        <text x="440" y="408" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12.5" fill="var(--muted)">overview.md: read when a user asks why. This skill has no tools-and-glossary file</text>
+      </svg>
+    </div>
+    <figcaption>The card loads every time. Each stage points to one file. <b>method.md</b> holds Steps 1 to 10, the quality standards and the anti-patterns. <b>edge-cases.md</b> holds 12 edge cases. Each bar uses the file's own line count from <code>wc -l</code> on bc4f4d0.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The run</h2>
+  <p class="sec-title">What the skill does, stage by stage</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage</th><th>What it asks or reads</th><th>What it computes</th><th>What it hands on</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Intake</td><td>Questions A to F in one message. The skill asks again for guardrails before it recommends anything about a supplier</td><td>Nothing. It reads back the plan and waits for a yes</td><td>History length, agreed terms, guardrails, cost of capital, benchmarks</td><td>SKILL.md</td></tr>
+      <tr><td>2 · Gates 0–3</td><td>Workspace and company file by name, the live tool list, the company profile</td><td>The capability map, including whether stock is held by item</td><td>The tools it may call this run</td><td>gates.md</td></tr>
+      <tr><td>3 · The cycle</td><td>Monthly balances, revenue and cost of sales for the full history</td><td>DSO, DIO, DPO and the cycle each month. Growth, seasons and slippage split apart</td><td>The trend and the slippage to explain</td><td>method.md Steps 1–1b</td></tr>
+      <tr><td>4 · Diagnose</td><td>Invoices with payment dates, bills with due and paid dates, stock by item</td><td>Slow collection by customer, stuck stock, bills paid early after a discount check</td><td>The reviews of receivables, stock and payables</td><td>method.md Steps 2–4, edge-cases.md</td></tr>
+      <tr><td>5 · Levers</td><td>The guardrails and the cost of capital</td><td>Each lever in days, cash and value, beside a trade-off with no number. Internal levers first</td><td>Ranked levers, a roadmap, KPIs to track. Excel only on a yes</td><td>method.md Steps 5–10, output.md</td></tr>
+      <tr><td>6 · Save</td><td>An explicit yes, after the results</td><td>Nothing new</td><td>Conventions, guardrails, terms, the read recipe</td><td>method.md</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Source backing</h2>
+  <p class="sec-title">Every step, and what stands behind it</p>
+  <p style="color:var(--muted);font-size:15px">The number in brackets is the source on the <a href="learn.html#sources" style="color:var(--mosofin)">learn page</a>. [1] IFRS Foundation, IAS 2 summary.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>What backs it</th><th>Kind</th></tr></thead>
+    <tbody>
+      <tr><td>Steps 1–1b</td><td>Computes the cycle and splits growth from slippage</td><td>No outside authority. The formulas are common practice</td><td><span class="kind">Skill rule</span></td></tr>
+      <tr><td>Steps 2 and 4</td><td>Finds slow collection and early payments</td><td>No outside authority</td><td><span class="kind">Skill rule</span></td></tr>
+      <tr><td>Step 3</td><td>Finds stuck stock, and raises the write-down question</td><td>[1] Stock at the lower of cost and net realisable value</td><td><span class="kind auth">Authority</span> <span class="kind">Skill rule</span></td></tr>
+      <tr><td>Steps 5–7</td><td>Sizes levers beside their trade-offs, inside the guardrails</td><td>No outside authority. The trade-offs are the skill's own</td><td><span class="kind">Skill rule</span></td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:14.5px">MosoFin opened and read the source on 30 Nov 2026 in a browser. The network filter of the work session blocks <code>curl</code> to this site, so the record has no HTTP status code.</p>
+</section>
+
+<section>
+  <h2>Doubts found while writing</h2>
+  <p class="sec-title">Four points for the skill owner. None is fixed, because the pages do not change the skill</p>
+  <div class="findings">
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>The period-days convention is not fixed</h3>
+      <p>D1. Step 1 multiplies by "Period days" but does not say whether that is 30 days, the actual days in the month, or 365 ÷ 12. The first DSO is 42.0 on a 30-day month and 43.4 on actual days. output.md asks for the convention to be stated, but the method does not choose one. The pages use a 30-day month and say so.</p>
+      <span class="where">references/method.md lines 58–64 · references/output.md line 36</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>Is "pay on terms" a stretch for a ring-fenced supplier?</h3>
+      <p>D2. Step 4 says paying early is fixed with no relationship consequence. The sample's guardrail says do not stretch Kestrel. The skill does not say whether paying Kestrel on its due date counts as stretching. The pages leave Kestrel out and say the call is the owner's.</p>
+      <span class="where">SKILL.md line 50 · references/method.md Steps 4–5</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>Payables detail that covers only part of cost of sales</h3>
+      <p>D3. The sample's bill history covers 864,228 of spend, against 3,007,522 of cost of sales over the same twelve months. The skill gives no rule for that case. DPO then comes from the balance sheet, while the timing review covers a subset.</p>
+      <span class="where">SKILL.md upload checklist · samples/bill_payment_history_12m.csv</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>The read-back example uses the sample company</h3>
+      <p>D4. The read-back example in SKILL.md names Northbrook Trading, the sample's company.</p>
+      <span class="where">SKILL.md lines 72–74</span>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Passed</h2>
+  <p class="sec-title">What checked out</p>
+  <ul class="pass">
+    <li><span class="ok">PASS</span><span>The fork's simulation, round 2, ran on the upload path with the sample files. It found 4 of 4 expected findings, rejected the staff rota on its content, and proposed nothing for Kestrel.</span></li>
+    <li><span class="ok">PASS</span><span>MosoFin recomputed every figure on the pages on 30 Nov 2026 from the sample files. The rise of 264,687 splits into 150,186.97 of growth and 114,500.03 of slippage, the same as the simulation.</span></li>
+    <li><span class="ok">PASS</span><span>The cycle formula has the right signs: DSO plus DIO minus DPO.</span></li>
+    <li><span class="ok">PASS</span><span>Every rule quoted on the learn page matches the fork's files word for word.</span></li>
+  </ul>
+  <h3 style="margin:0;font-size:18px">Not yet tested</h3>
+  <p style="color:var(--muted);font-size:14.5px">Nobody ran the skill live against a connected company file. The simulation used the upload path only, so Gates 0 to 3 and the tool names are not tested. The sample has no order dates, so the split of DSO into invoicing and collection stages did not run. The sample has no discount terms, so the discount check found nothing to test. The save step is not tested.</p>
+</section>
+<footer>The skill is in the fork Travisliang001/mosofin-finance-skills, at skills/working-capital-optimization on main (bc4f4d0). The fork's simulation is in simulations/working-capital-optimization.md and .json. This page describes that version. It is internal.</footer>
+
+</div>

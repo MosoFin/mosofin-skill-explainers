@@ -45,6 +45,7 @@ This site explains finance workflows for business owners, bookkeepers, and finan
 - [Recurring transaction builder: guides and examples | MosoFin](https://skills.mosofin.com/skills/recurring-transaction-builder/): Builds a dated schedule for a bill or entry that repeats, rolls dates off weekends and holidays, finds duplicate templates, and checks each run happened.
 - [Three-way match: guides and examples | MosoFin](https://skills.mosofin.com/skills/three-way-match/): Checks that what you ordered, what arrived and what the supplier billed agree, line by line, before anything is paid, and says which of the three it had.
 - [Vendor statement reconciliation: guides and examples | MosoFin](https://skills.mosofin.com/skills/vendor-statement-reconciliation/): Ties a supplier's own statement to your accounts payable, item by item, to find invoices your books never saw and credit notes nobody claimed.
+- [Working capital optimization: guides and examples | MosoFin](https://skills.mosofin.com/skills/working-capital-optimization/): Finds the cash tied up in receivables, stock and payables, splits growth from real slippage, and sizes each lever in cash beside its trade-off.
 - [Multi-entity forecast dashboard: guides and examples | MosoFin](https://skills.mosofin.com/skills/multi-entity-forecast-dashboard/): Adds several company files month by month into one cash dashboard, shows money owed inside the group, and projects six months under three scenarios.
 
 ## Plain-language guides
@@ -85,6 +86,7 @@ This site explains finance workflows for business owners, bookkeepers, and finan
 - [Recurring Bills and Entries in Plain English | MosoFin](https://skills.mosofin.com/skills/recurring-transaction-builder/plain/): What a recurring schedule shows: every date and amount, holiday rolls, a duplicate template, and a monthly check that each bill ran. Facts cited.
 - [Three-Way Match Explained: Pay, Hold or Reject | MosoFin](https://skills.mosofin.com/skills/three-way-match/plain/): How a three-way match compares the purchase order, goods receipt and invoice before you pay: what it catches, what it asks, what it never does. Sources cited.
 - [Vendor Statement Reconciliation in Plain English | MosoFin](https://skills.mosofin.com/skills/vendor-statement-reconciliation/plain/): What a vendor statement reconciliation checks: a supplier's statement against your accounts payable, to find missing invoices and unclaimed credits.
+- [Working Capital Optimization Explained in Plain English | MosoFin](https://skills.mosofin.com/skills/working-capital-optimization/plain/): What a working capital review shows: days of cash tied up, growth split from slippage, and each lever sized beside its cost. Worked example, facts cited.
 - [Multi-Entity Cash Forecast in Plain English | MosoFin](https://skills.mosofin.com/skills/multi-entity-forecast-dashboard/plain/): How a group cash dashboard adds company files month by month, shows money owed inside the group, and projects six months. Facts cited.
 
 ## Step-by-step guides
@@ -125,6 +127,7 @@ This site explains finance workflows for business owners, bookkeepers, and finan
 - [Recurring Schedule Worked Examples | MosoFin](https://skills.mosofin.com/skills/recurring-transaction-builder/learn/): Six worked levels for a recurring rent schedule: holiday rolls, a 3% step, a duplicate template and a run audit, with a schedule calculator.
 - [Three-Way Match Worked Examples and Calculator | MosoFin](https://skills.mosofin.com/skills/three-way-match/learn/): Seven worked three-way match examples, from a perfect match to a month of invoices, with a pay-or-dispute calculator. Every rule quoted, every fact cited.
 - [Vendor Statement Reconciliation Worked Examples | MosoFin](https://skills.mosofin.com/skills/vendor-statement-reconciliation/learn/): Six worked supplier-statement examples, from one invoice number spelled two ways to a payment sent elsewhere, with a calculator. Rules quoted, facts cited.
+- [Working Capital Worked Examples, Step by Step | MosoFin](https://skills.mosofin.com/skills/working-capital-optimization/learn/): Seven worked working capital examples, from the cash conversion cycle to levers sized beside their trade-offs, with two calculators. Rules quoted, facts cited.
 - [Multi-Entity Cash Forecast Worked Examples | MosoFin](https://skills.mosofin.com/skills/multi-entity-forecast-dashboard/learn/): Six worked levels for a multi-company cash forecast, from one month of cash flow to a six-month group projection, with a calculator. Rules quoted, facts cited.
 
 ## Topics
