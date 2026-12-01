@@ -1,0 +1,57 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, lockbox receipts from 22 to 26 September 2025, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "The bank sent this week's lockbox file. Can you work out which invoices each payment covers?"},
+    {"role": "agent", "text": "Yes. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Which company, and which dates?",
+       "Can you supply the bank or lockbox file?",
+       "Is there remittance advice, by email, EDI or PDF?",
+       "What is your deduction policy? Tell me the write-off limit and who approves.",
+       "Which account holds unapplied cash, and how do payer names differ from customer names?"
+     ]},
+    {"role": "user", "text": "I'll upload everything. Northbrook Trading Ltd, the lockbox for 22 to 26 September 2025. The remittances and the policy are in the files.",
+     "attach": ["lockbox_2025-09-22_to_26.csv", "remittance_advice.txt", "ar_aging_detail_2025-09-30.csv", "cash_application_policy.md", "lockbox_2025-09-22_to_26_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and dates?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["lockbox_2025-09-22_to_26.csv", "5 receipts, $331,712", "Accepted"],
+         ["remittance_advice.txt", "Remittances from Ridgeway and Castleton", "Accepted"],
+         ["ar_aging_detail_2025-09-30.csv", "Open invoices at 30 September", "Accepted"],
+         ["cash_application_policy.md", "Write-off up to $50, unapplied cash in account 1100", "Accepted"],
+         ["lockbox_2025-09-22_to_26_final.csv", "A staff rota. It has no receipts", "Rejected"]
+       ]},
+     "after": "The name of the last file says lockbox, but its content is a rota, so I do not use it. You sent no deposit record from the bank, so I cannot tie the receipts to the bank."},
+    {"role": "agent", "text": "Here is my plan. I apply **the lockbox file for 22 to 26 September** for **Northbrook Trading Ltd**, against **the open invoices you uploaded**, with **your remittances**. A short-pay up to **$50** goes to the credit manager for a write-off. Unapplied cash goes to **account 1100**. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead."},
+    {"role": "tool", "label": "Read the four accepted files", "tag": "read-only",
+     "calls": ["lockbox_2025-09-22_to_26.csv", "remittance_advice.txt", "ar_aging_detail_2025-09-30.csv", "cash_application_policy.md"]},
+    {"role": "agent", "text": "I put every receipt into one shape first. The reference INV20685 becomes **INV-20685**, and the bank's short names map to your customers. Then I matched from the strongest evidence down.",
+     "card": {"type": "table", "title": "Proposed applications", "head": ["Receipt", "Amount", "Matched to", "Basis"],
+       "rows": [
+         ["PENNINE RETAIL GRP, 22 Sep", "$112,071", "INV-20537", "Invoice number"],
+         ["CASTLETON FOODS LTD, 23 Sep", "$88,056", "INV-20574", "Invoice number, from the remittance"],
+         ["RIDGEWAY LOG, 24 Sep", "$71,546", "INV-20611", "Invoice number, paid short"],
+         ["ASHBY ENG, 25 Sep", "$56,036", "INV-20685", "Invoice number"],
+         ["UNKNOWN PAYER 4471, 26 Sep", "$4,003", "Foxhall INV-20907?", "Amount only"]
+       ]}},
+    {"role": "agent", "text": "Ridgeway paid **$71,546** on an invoice of **$72,046**. Its remittance says it took off **$500** for a damaged pallet. No credit memo explains it, and it is over your $50 limit. So I apply $71,546 and keep the $500 open as a deduction."},
+    {"role": "agent", "text": "The last receipt is **$4,003** from an unknown payer. Only one open invoice has that amount: Foxhall Garden Centres, 130 days overdue. The amount fits, but nobody knows who paid. I hold it in unapplied cash and propose Foxhall, by amount only. Can someone find out who paid?"},
+    {"role": "user", "text": "I'll ask Foxhall. Hold it for now."},
+    {"role": "agent", "text": "Done. Here is the week. Every receipt is applied or held, and the two groups add back to the file total:",
+     "card": {"type": "bridge", "title": "Lockbox, 22 to 26 September 2025", "rows": [
+       ["Applied to Pennine, Castleton, Ridgeway and Ashby", "$327,709"],
+       ["+ Held in unapplied cash", "$4,003"],
+       ["= Lockbox file total", "$331,712", "total"]
+     ]},
+     "after": "The proposed entry debits cash for $331,712. It credits accounts receivable for $327,709 and holds $4,003 as an unapplied credit in account 1100. I post nothing. The tie to the bank is **not done**, because I have no deposit record."},
+    {"role": "agent", "text": "Do you want the workpaper as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is the workpaper. A person posts each entry.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Posted by", ""]]},
+     "after": "Do you want me to save your settings for next week?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved the four bank names that you accepted, the $50 limit and its approver, and account 1100 for unapplied cash. I did not save the receipts."}
+  ]
+}
