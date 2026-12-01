@@ -1,0 +1,73 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, September 2025, against August 2025 and September 2024, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "Profit dropped in September. Can you run a flux and tell me which accounts moved, and why?"},
+    {"role": "agent", "text": "Yes. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Which company, and which period?",
+       "Compare with what: the prior month, the same month last year, or both?",
+       "What thresholds? Give a percentage and an amount, for the income statement and the balance sheet.",
+       "Who owns which accounts?",
+       "Do you know of anything that happened? A price change, a campaign or a one-off."
+     ]},
+    {"role": "user", "text": "I'll upload the files. Northbrook Trading Ltd, September 2025. Compare with both. 10% and $2,500 on the income statement, 10% and $10,000 on the balance sheet. Send every question to the controller. Nothing special happened that I know of.",
+     "attach": ["monthly_profit_and_loss_36m.csv", "monthly_balance_sheet_36m.csv", "recurring_entries.csv", "monthly_profit_and_loss_36m_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and period?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["monthly_profit_and_loss_36m.csv", "Income statement by account, 36 months to September 2025", "Accepted"],
+         ["monthly_balance_sheet_36m.csv", "Balance sheet at each month end, 36 months", "Accepted"],
+         ["recurring_entries.csv", "Recurring entries, with what posted in September", "Accepted"],
+         ["monthly_profit_and_loss_36m_final.csv", "A staff rota. It has no accounts and no amounts", "Rejected"]
+       ]},
+     "after": "The name of the last file says profit and loss, but its content is a rota, so I do not use it. You sent no ledger detail. I can flag movements, but where the files stop, I must ask."},
+    {"role": "agent", "text": "Here is my plan. I run a flux for **Northbrook Trading Ltd** for **September 2025**, against **August 2025** and **September 2024**, from your uploads. A movement gets a flag at or above **10% and $2,500** on the income statement, and **10% and $10,000** on the balance sheet. These are your thresholds. Questions go to the controller. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead."},
+    {"role": "tool", "label": "Read the three accepted files", "tag": "read-only",
+     "calls": ["monthly_profit_and_loss_36m.csv", "monthly_balance_sheet_36m.csv", "recurring_entries.csv"]},
+    {"role": "agent", "text": "Net income fell **$15,533** against August, which is 21.6%. Here is how each account added to the fall:",
+     "card": {"type": "bridge", "title": "Net income, August to September 2025", "rows": [
+       ["Net income, August 2025", "$71,956"],
+       ["− Revenue down 4.5%", "$21,700"],
+       ["+ Cost of sales down 4.5%, with revenue", "$13,020"],
+       ["− Marketing up 52.7%", "$10,062"],
+       ["+ Software, nothing posted", "$3,500"],
+       ["− Payroll, bank fees and interest", "$291"],
+       ["= Net income, September 2025", "$56,423", "total"]
+     ]},
+     "after": "Revenue fell $21,700, but only 4.5%. That is the largest movement with no flag, so I name it under the thresholds."},
+    {"role": "agent", "text": "Software dropped from **$3,500** to **$0**. It was $3,500 in each of the 35 months before. Your recurring entries list shows the subscription, due on the 5th, as not posted in September.",
+     "card": {"type": "table", "title": "Proposed entry, not posted", "head": ["Line", "Amount", "Account"],
+       "rows": [["Debit", "$3,500", "Software"], ["Credit", "$3,500", "Accrued liabilities"]]},
+     "after": "This is a missing posting, and no saving. With the accrual, September net income is **$52,923**. A person checks the bill and posts the entry. I do not."},
+    {"role": "agent", "text": "Two movements have no evidence in your files. Marketing rose to **$29,146**. It was 4.0% of revenue in every earlier month and is 6.4% now. That is about **$10,930** above its usual share. Gross margin fell from **42.0%** to **40.0%** against last September. Cost of sales went from 58% of revenue to 60% in July. Without the ledger, I cannot tell a campaign, a price rise or a mis-coding apart. So both are **unexplained: asked**."},
+    {"role": "agent", "text": "Cash rose **$101,669**, which is 10.0% against August, so it gets a flag. The balance sheet changes explain all of it:",
+     "card": {"type": "bridge", "title": "Cash proof, August to September 2025", "rows": [
+       ["Net income, September 2025", "$56,423"],
+       ["+ Depreciation, no cash", "$4,200"],
+       ["+ Receivables down", "$33,070"],
+       ["+ Inventory down", "$28,461"],
+       ["− Payables down", "$15,685"],
+       ["+ Accruals up", "$200"],
+       ["− Loan repaid", "$5,000"],
+       ["= Change in cash from the proof", "$101,669", "total"],
+       ["Difference to the actual change in cash", "$0.00", "ok"]
+     ]}},
+    {"role": "agent", "text": "Here are the draft questions for the controller. I send nothing. You decide what to send.",
+     "card": {"type": "table", "title": "Draft questions to the controller", "head": ["Account", "Figures", "Question"],
+       "rows": [
+         ["Software", "$0 against $3,500", "Did the supplier bill the September subscription? Check the bill before you post the accrual."],
+         ["Marketing", "$29,146 against $19,084", "Please send the September marketing ledger. Was there a campaign, a mis-coding or a duplicate?"],
+         ["Cost of sales", "60% of revenue since July, 58% before", "Did supplier prices, the product mix or the costing change?"],
+         ["Revenue", "+$60,700 against September 2024", "Did volume or price drive the growth?"]
+       ]},
+     "after": "The schedule, the explanations, the cash proof, the proposed entry, these questions and a coverage sheet are ready. Do you want the schedule as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is **Flux_Analysis_2025-09.xlsx**. It shows your thresholds at the top. A person signs off each explanation.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Reviewed by", ""]]},
+     "after": "Do you want me to save your settings for next month?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved your thresholds, the controller as owner, and software as a cost expected every month. Next month, a nil there gets a flag at once. I did not save the figures."}
+  ]
+}
