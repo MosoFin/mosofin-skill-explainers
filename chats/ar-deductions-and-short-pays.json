@@ -1,0 +1,67 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, open customer deductions at 30 September 2025, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "We have a pile of short payments from customers. Can you tell me which ones are fair?"},
+    {"role": "agent", "text": "Yes. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Which company, and as at what date?",
+       "Where do you keep open deductions? A deduction log, a separate receivables account, or open invoice balances?",
+       "What is your write-off policy? Tell me the limit and who approves.",
+       "What backup do you have? Proofs of delivery, carrier reports, promotion agreements or contracts.",
+       "How long do customers allow for a dispute? Are there rules for one customer?"
+     ]},
+    {"role": "user", "text": "I'll upload the files. Northbrook Trading Ltd, as at 30 September 2025. The deductions are in the log, and the policy is in the file. Customers get 90 days.",
+     "attach": ["open_deductions_2025-09-30.csv", "deduction_backup.md", "cash_application_policy.md", "customer_list.csv", "open_deductions_2025-09-30_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and date?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["open_deductions_2025-09-30.csv", "7 open deductions, $6,028.50", "Accepted"],
+         ["deduction_backup.md", "Delivery notes, carrier reports, agreements and contract terms", "Accepted"],
+         ["cash_application_policy.md", "Write-off up to $50, approved by the credit manager", "Accepted"],
+         ["customer_list.csv", "Customers, terms and contacts", "Accepted"],
+         ["open_deductions_2025-09-30_final.csv", "A staff rota. It has no customers and no amounts", "Rejected"]
+       ]},
+     "after": "The name of the last file says deductions, but its content is a rota, so I do not use it. You sent no receivables listing, so I cannot tie the log to your books yet."},
+    {"role": "agent", "text": "Here is my plan. I work **Northbrook Trading Ltd**'s open deductions **as at 30 September 2025**, from **the log you uploaded**, with **your backup file** and **your write-off policy**. That policy is up to $50, approved by the credit manager. Anything over **90 days** is at risk. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead."},
+    {"role": "tool", "label": "Read the four accepted files", "tag": "read-only",
+     "calls": ["open_deductions_2025-09-30.csv", "deduction_backup.md", "cash_application_policy.md", "customer_list.csv"]},
+    {"role": "agent", "text": "I looked for duplicates first. Pennine Retail Group took the Q3 promotion on **INV-19688** twice: **$368.00** on 14 August and **$368.00** on 12 September. The agreement allows it once per invoice. So the second one is a duplicate, whatever happens to the first."},
+    {"role": "agent", "text": "Then I decided each deduction on its evidence. I aged each one from the day the customer took it.",
+     "card": {"type": "table", "title": "Deduction log", "head": ["Customer", "Amount", "Evidence", "Decision"],
+       "rows": [
+         ["Ridgeway Logistics", "$500.00", "Carrier report: 1 pallet crushed", "Valid"],
+         ["Pennine Retail Group, 14 Aug", "$368.00", "Promotion: 2% of $18,400.00", "Valid"],
+         ["Pennine Retail Group, 12 Sep", "$368.00", "Same invoice, taken again", "Duplicate"],
+         ["Castleton Foods, 102 days", "$1,240.00", "Note signed for all 240 cases", "Invalid, at risk"],
+         ["Ashby Engineering", "$610.00", "Contract: FOB origin, freight is theirs", "Invalid"],
+         ["Brecon Outdoor", "$2,900.00", "No reason, no remittance", "Needs backup"],
+         ["Tideswell Hotels", "$42.50", "No backup", "Needs backup"]
+       ]},
+     "after": "Castleton's claim is past the 90-day window. I still decide it on its evidence, but recovery may need their goodwill."},
+    {"role": "agent", "text": "Here is what I propose for each group. The four groups add back to the log total:",
+     "card": {"type": "bridge", "title": "Open deductions, 30 September 2025", "rows": [
+       ["Credit memos: Ridgeway and the first Pennine", "$868.00"],
+       ["+ Dispute drafts: Castleton, Ashby and the second Pennine", "$2,218.00"],
+       ["+ Backup request: Brecon", "$2,900.00"],
+       ["+ Write-off within policy: Tideswell", "$42.50"],
+       ["= Total of the deduction log", "$6,028.50", "total"]
+     ]},
+     "after": "Tideswell's $42.50 is within your $50 limit, so the credit manager can approve a write-off. Brecon's $2,900.00 is above it, so I draft a request for the reason."},
+    {"role": "agent", "text": "Here are the proposed entries. They balance. I book the promotion credit as a reduction of revenue, not as an expense.",
+     "card": {"type": "table", "title": "Proposed entries, not posted", "head": ["Entry", "Amount", "Debit and credit"],
+       "rows": [
+         ["Promotion credit, Pennine", "$368.00", "Debit promotional allowances, credit accounts receivable"],
+         ["Damage credit, Ridgeway", "$500.00", "Debit sales returns and allowances, credit accounts receivable"],
+         ["Write-off, Tideswell", "$42.50", "Debit deductions written off, credit accounts receivable"]
+       ]},
+     "after": "The three dispute letters and the request to Brecon are drafts. I issue no credit and send nothing. Do you want the log as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is **AR_Deductions_2025-09-30.xlsx**. Each credit and the write-off needs a sign-off.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Approved by the credit manager", ""]]},
+     "after": "Do you want me to save your settings for next month?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved how I sorted each reason code, your $50 limit and its approver, and the 90-day window. I did not save the figures or any customer bank details."}
+  ]
+}

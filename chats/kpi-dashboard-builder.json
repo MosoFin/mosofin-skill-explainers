@@ -1,0 +1,61 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, a board dashboard on 36 months to September 2025, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "The board wants a monthly KPI page. Can you build one from our accounts?"},
+    {"role": "agent", "text": "Yes. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Who is the dashboard for? The board, executives, a department or investors?",
+       "What industry and business model? SaaS, retail, services, manufacturing or another?",
+       "Which period, and how often will you refresh it?",
+       "Which operational systems do you run, connected or not? Billing, CRM, time tracking or production?",
+       "Do you have targets, and how do you define your current KPIs?"
+     ]},
+    {"role": "user", "text": "I'll upload. The answers are in the request note.",
+     "attach": ["monthly_profit_and_loss_36m.csv", "monthly_balance_sheet_36m.csv", "kpi_request.md", "monthly_profit_and_loss_36m_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and period?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["monthly_profit_and_loss_36m.csv", "Profit and loss, Oct 2022 to Sep 2025", "Accepted"],
+         ["monthly_balance_sheet_36m.csv", "Balance sheet at each month end, same months", "Accepted"],
+         ["kpi_request.md", "Board, distribution with some services, no targets", "Accepted"],
+         ["monthly_profit_and_loss_36m_final.csv", "A staff rota. It has no accounts", "Rejected"]
+       ]},
+     "after": "The name of the last file says profit and loss, but its content is a rota, so I do not use it. Your note answers my questions."},
+    {"role": "agent", "text": "Here is my plan. I build a **board** dashboard for **Northbrook Trading Ltd**, a **distribution business with some services**. It covers **36 months to September 2025**, refreshed **monthly**, from **your uploads**. Your orders sit in a separate system, so the metrics will be **financial only**. You set **no targets**. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead."},
+    {"role": "tool", "label": "Read the three accepted files", "tag": "read-only",
+     "calls": ["monthly_profit_and_loss_36m.csv", "monthly_balance_sheet_36m.csv", "kpi_request.md"]},
+    {"role": "agent", "text": "First I wrote down each definition. For example, gross margin is revenue minus cost of sales, divided by revenue, for one month. Revenue on the dashboard equals revenue in your profit and loss for all **36** months."},
+    {"role": "agent", "text": "Here is the board set. Nine KPIs, a year apart:",
+     "card": {"type": "table", "title": "Board KPIs", "head": ["KPI", "Sep 2024", "Sep 2025"],
+       "rows": [
+         ["Revenue, last 12 months", "$4,451,200", "$5,136,300"],
+         ["Revenue, the month", "$394,700", "$455,400"],
+         ["Gross margin", "42.0%", "40.0%"],
+         ["Net margin", "13.8%", "12.4%"],
+         ["Days to get paid (DSO)", "48.6", "52.0"],
+         ["Days to pay suppliers (DPO)", "34.7", "33.0"],
+         ["Days of stock (DIO)", "69.9", "75.0"],
+         ["Cash conversion cycle, days", "83.7", "94.0"],
+         ["Cash", "$730,628", "$1,118,199"]
+       ]},
+     "after": "Revenue grew **15.4%**. Gross margin was 42.0% for 33 months and fell to **40.0%** in July 2025. Your cash now sits **30 days** longer than three years ago, between paying for stock and collecting from customers."},
+    {"role": "agent", "text": "I left three metrics out, because your order system holds their data. I did not estimate them from the ledger.",
+     "card": {"type": "table", "title": "Not available", "head": ["Metric", "Needs"],
+       "rows": [
+         ["Average order value", "Order counts, from the order system"],
+         ["Repeat purchase rate", "Customers by order, from the order system"],
+         ["Conversion rate", "Web analytics"]
+       ]},
+     "after": "You set no targets, so no KPI shows \"on track\" or \"off track\". Do you want to set a target for gross margin?"},
+    {"role": "user", "text": "Not yet. We'll discuss targets at the next board meeting."},
+    {"role": "agent", "text": "Fine. The dashboard shows the values and the trends, and says that no targets were supplied. Do you want it as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is the dashboard file, with a tab for the definitions and a tab for the metrics that are not available.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Reviewed by", ""]]},
+     "after": "Do you want me to save the set and its definitions for next month?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved the nine KPIs, how each one is computed, and the three metrics that need the order system. I did not save the numbers."}
+  ]
+}

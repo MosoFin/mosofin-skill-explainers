@@ -1,0 +1,59 @@
+{
+  "example": "Example run with fictional figures: Northbrook Trading Ltd, working capital over 36 months to September 2025, from uploaded files. The figures match the worked examples on the step-by-step page.",
+  "messages": [
+    {"role": "user", "text": "We grew 15% this year but cash feels tight. Where is it stuck?"},
+    {"role": "agent", "text": "I can find out. Before I read anything, I need some answers. I ask them all at once, so the run does not stop for each one.",
+     "list": [
+       "Do you want me to use MosoFin as the data source, or will you upload the data?",
+       "Which company, and how far back? Twenty-four months or more is best.",
+       "What payment terms did you agree with customers and with suppliers, with the exceptions?",
+       "Which relationships are off limits, and which service levels must hold?",
+       "What is your cost of capital?",
+       "Do you have industry benchmarks for DSO, DIO and DPO?"
+     ]},
+    {"role": "user", "text": "I'll upload 36 months for Northbrook Trading Ltd. Terms, no-go rules and cost of capital are in the note. No benchmarks.",
+     "attach": ["monthly_balance_sheet_36m.csv", "monthly_profit_and_loss_36m.csv", "ar_aging_detail_2025-09-30.csv", "bill_payment_history_12m.csv", "inventory_listing_2025-09-30.csv", "working_capital_terms.md", "monthly_balance_sheet_36m_final.csv"]},
+    {"role": "agent", "text": "Before any work, I checked each file. Is it the right kind of document, for the right company and period?",
+     "card": {"type": "table", "title": "Upload check", "head": ["File", "What it is", "Verdict"],
+       "rows": [
+         ["monthly_balance_sheet_36m.csv", "Balance sheets, Oct 2022 to Sep 2025", "Accepted"],
+         ["monthly_profit_and_loss_36m.csv", "Profit and loss, same months", "Accepted"],
+         ["ar_aging_detail_2025-09-30.csv", "Open invoices at 30 September", "Accepted"],
+         ["bill_payment_history_12m.csv", "Bills with due and paid dates, 12 months", "Accepted"],
+         ["inventory_listing_2025-09-30.csv", "Stock by item, $683,100, with last sale dates", "Accepted"],
+         ["working_capital_terms.md", "Terms, no-go rules, 9% cost of capital", "Accepted"],
+         ["monthly_balance_sheet_36m_final.csv", "A staff rota. It has no balances", "Rejected"]
+       ]},
+     "after": "The name of the last file says balance sheet, but its content is a rota, so I do not use it."},
+    {"role": "agent", "text": "Here is my plan. I review **Northbrook Trading Ltd** over **36 months to September 2025**, from **your uploads**. Customer terms are **30 days, and 45 for Harlow**. I never stretch **Kestrel Supplies**, and I keep **98% of orders filled**. Cash is worth **9%** to you. With no benchmarks, I compare you with your own past. Shall I start?"},
+    {"role": "user", "text": "Yes, go ahead."},
+    {"role": "tool", "label": "Read the six accepted files", "tag": "read-only",
+     "calls": ["monthly_balance_sheet_36m.csv", "monthly_profit_and_loss_36m.csv", "ar_aging_detail_2025-09-30.csv", "bill_payment_history_12m.csv", "inventory_listing_2025-09-30.csv", "working_capital_terms.md"]},
+    {"role": "agent", "text": "Your cash conversion cycle was **73.4** days in September 2023, **83.7** in 2024 and **94.0** in 2025. The same month gets worse each year, so it is not the seasons. But part of the rise funds your growth:",
+     "card": {"type": "bridge", "title": "Working capital, Sep 2024 to Sep 2025", "rows": [
+       ["Working capital, Sep 2024", "$907,209"],
+       ["+ Growth, at last year's days", "$150,186.97"],
+       ["+ Slippage, the days got worse", "$114,500.03"],
+       ["= Working capital, Sep 2025", "$1,171,896", "total"]
+     ]},
+     "after": "Only the **$114,500** is slippage: slower collection, slower stock and faster payment of suppliers."},
+    {"role": "agent", "text": "Here is where the cash is stuck, with each lever beside its trade-off. The internal levers come first.",
+     "card": {"type": "table", "title": "Levers", "head": ["Lever", "Cash", "Value at 9%", "Trade-off"],
+       "rows": [
+         ["Pay Orchard Packaging on its due date, not 12 days early", "$6,194", "$557", "None, if no discount is earned"],
+         ["Clear three items with no sale for 300+ days", "up to $86,216", "up to $7,759", "Write-down on sale"],
+         ["DSO back to last year's days", "$52,046", "$4,684", "Tighter collection can cost sales"],
+         ["DIO back to last year's days", "$46,841", "$4,216", "Must keep 98% of orders filled"]
+       ]},
+     "after": "The stock levers overlap, so do not add them. Harlow's terms are 45 days, but your books say 30. INV-20418 for **$48,200** is still 80 days late on 45-day terms."},
+    {"role": "agent", "text": "Kestrel Supplies is also paid 12 days early, which ties up **$13,555**. Paying on the due date is not a stretch, but Kestrel is on your no-go list. So I do not propose it. Do you want to change that?"},
+    {"role": "user", "text": "No, leave Kestrel as it is."},
+    {"role": "agent", "text": "Understood. I change no terms and contact nobody. Each lever is for a person to decide. Do you want the review as an Excel file?"},
+    {"role": "user", "text": "Yes, please."},
+    {"role": "agent", "text": "Here is the review, with the cycle, the reviews and the levers.",
+     "card": {"type": "signoff", "title": "Sign-off", "rows": [["Prepared by", ""], ["Reviewed by", ""]]},
+     "after": "Do you want me to save your settings for next quarter?"},
+    {"role": "user", "text": "Yes, save them."},
+    {"role": "agent", "text": "Done. For Northbrook Trading Ltd, I saved the 30-day month convention, your terms, the Kestrel rule, the 98% fill rule and the 9% cost of capital. I did not save the balances."}
+  ]
+}

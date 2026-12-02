@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockbox Cash Application Anatomy | MosoFin</title>
+<meta name="description" content="How the lockbox cash application skill is built: the card, seven reference files, the run stage by stage, its sources, the simulation and four open doubts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root{
+    --ground:#f6f8f7; --panel:#ffffff; --ink:#101a16; --muted:#5c6b65; --faint:#84948d;
+    --rule:#dde5e1; --rule-strong:#c3cfc9;
+    --mosofin:#0b8f5a; --mosofin-soft:#e4f3ec;
+    --manual:#a06a12; --manual-soft:#f7eeda;
+    --high:#b3261e; --high-soft:#fbe9e7;
+    --med:#a06a12;  --med-soft:#f7eeda;
+    --low:#4d6a8a;  --low-soft:#e8eef5;
+    --shadow:0 1px 2px rgba(16,26,22,.05), 0 8px 24px -16px rgba(16,26,22,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0c110f; --panel:#141b18; --ink:#e7ede9; --muted:#9aa8a2; --faint:#71817a;
+      --rule:#25302b; --rule-strong:#33403a;
+      --mosofin:#3fc48b; --mosofin-soft:#122c21;
+      --manual:#d9a34e; --manual-soft:#2c2312;
+      --high:#ef8a80; --high-soft:#311715;
+      --med:#d9a34e;  --med-soft:#2c2312;
+      --low:#8fb0d4;  --low-soft:#16212d;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0c110f; --panel:#141b18; --ink:#e7ede9; --muted:#9aa8a2; --faint:#71817a;
+    --rule:#25302b; --rule-strong:#33403a;
+    --mosofin:#3fc48b; --mosofin-soft:#122c21;
+    --manual:#d9a34e; --manual-soft:#2c2312;
+    --high:#ef8a80; --high-soft:#311715;
+    --med:#d9a34e;  --med-soft:#2c2312;
+    --low:#8fb0d4;  --low-soft:#16212d;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:56px 16px 96px;display:flex;flex-direction:column;gap:56px}
+  @media (min-width:700px){.wrap{padding-left:28px;padding-right:28px}}
+  header{display:flex;flex-direction:column;gap:14px;padding-bottom:30px;border-bottom:1px solid var(--rule)}
+  .eyebrow,h2,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mosofin)}
+  h1{margin:0;font-size:clamp(30px,4.4vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+  .lede{margin:0;max-width:64ch;color:var(--muted);font-size:17px}
+  h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+  .sec-title{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+  section{display:flex;flex-direction:column;gap:18px}
+  p{margin:0;max-width:66ch}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+  .stat .k{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .s{font-size:13.5px;color:var(--muted)}
+  figure{margin:0;display:flex;flex-direction:column;gap:14px}
+  .canvas{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:22px 16px;overflow-x:auto;box-shadow:var(--shadow)}
+  .canvas svg{display:block;width:100%;min-width:760px;height:auto}
+  figcaption{color:var(--muted);font-size:14.5px;max-width:72ch}
+  .findings{display:flex;flex-direction:column;gap:12px}
+  .f{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--rule-strong);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:110px 1fr;gap:6px 16px}
+  .f.high{border-left-color:var(--high)} .f.med{border-left-color:var(--med)} .f.low{border-left-color:var(--low)}
+  .sev{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:3px 0;border-radius:4px;text-align:center;align-self:start}
+  .high .sev{background:var(--high-soft);color:var(--high)} .med .sev{background:var(--med-soft);color:var(--med)} .low .sev{background:var(--low-soft);color:var(--low)}
+  .f h3{margin:0;font-size:16.5px;font-weight:600;line-height:1.35}
+  .f .body{grid-column:2;display:flex;flex-direction:column;gap:6px}
+  .f p{font-size:14.5px;color:var(--muted)}
+  .f .where{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint)}
+  .f .fix{font-size:14.5px;color:var(--ink)}
+  .f .fix b{color:var(--mosofin);font-weight:600}
+  .f.done{border-left-color:var(--mosofin)}
+  .f.done .sev{background:var(--mosofin-soft);color:var(--mosofin)}
+  .f.done.high .sev{background:var(--high-soft);color:var(--high)}
+  .f.done.med .sev{background:var(--med-soft);color:var(--med)}
+  .f.done.low .sev{background:var(--low-soft);color:var(--low)}
+  .f.add{border-left-color:var(--low)}
+  .f blockquote{margin:2px 0;padding:8px 12px;border-left:2px solid var(--rule-strong);font-size:14.5px;color:var(--ink);font-style:italic;max-width:66ch}
+  .f cite{display:block;margin-top:4px;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+  .f cite a{color:var(--mosofin)}
+  .f .sev{padding:3px 6px;white-space:nowrap}
+  @media (max-width:560px){.f{grid-template-columns:1fr}.f .body{grid-column:1}}
+  .pass{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+  .pass li{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:14.5px;display:flex;gap:10px}
+  .pass .ok{color:var(--mosofin);font-family:"IBM Plex Mono",monospace;font-size:12px;padding-top:2px}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--mosofin-soft);color:var(--mosofin);padding:1px 5px;border-radius:4px}
+  .tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+  th{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td .kind{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;white-space:nowrap;background:var(--low-soft);color:var(--low)}
+  td .kind.auth{background:var(--mosofin-soft);color:var(--mosofin)} td .kind.prac{background:var(--med-soft);color:var(--med)}
+  td code{white-space:normal}
+  footer{border-top:1px solid var(--rule);padding-top:22px;color:var(--faint);font-size:13.5px}
+</style>
+
+<div class="wrap">
+  <nav aria-label="Breadcrumb" style="display:flex;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:-36px;color:var(--muted)"><a href="./" style="color:inherit">← Lockbox cash application</a><span aria-hidden="true">·</span><a href="../../" style="color:inherit">All skills</a></nav>
+
+<header>
+  <div class="eyebrow">ar-cash-application-lockbox · fork Travisliang001/mosofin-finance-skills, main bc4f4d0 · last changed in f3c347b, 15 Nov 2026 · read 30 Nov 2026</div>
+  <h1>The structure of the lockbox cash application skill, and what it does</h1>
+  <p class="lede">The skill is a 130-line card and seven reference files, 1,095 lines in all. It exists only in the fork. It is not on main of MosoFin/mosofin-finance-skills. It starts from a bank or lockbox file that Mosofin cannot read, so the user always supplies it. It matches each receipt through six levels and never accepts a weak match on its own. This page shows how the files connect, the run stage by stage and the source behind each step. It also shows what the fork's simulation proved and what nobody tested yet.</p>
+</header>
+
+<section>
+  <div class="stats">
+    <div class="stat"><span class="k">Card</span><span class="v">130</span><span class="s">lines in SKILL.md, with six stages</span></div>
+    <div class="stat"><span class="k">Reference files</span><span class="v">7</span><span class="s">965 lines. mosofin-protocol.md is the largest at 332</span></div>
+    <div class="stat"><span class="k">Verdicts</span><span class="v">34 · 8 · 24</span><span class="s">[auto] · [gated] · [manual] tags in the reference files</span></div>
+    <div class="stat"><span class="k">Simulation</span><span class="v">3/3</span><span class="s">expected findings, upload path, round 2</span></div>
+    <div class="stat"><span class="k">Doubts</span><span class="v">4 open</span><span class="s">Three from the simulation, one from the read-back example</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Construction</h2>
+  <p class="sec-title">One card, seven files behind it</p>
+  <figure>
+    <div class="canvas">
+      <svg viewBox="0 0 920 420" role="img" aria-label="SKILL.md is a 130-line card with the rules and six stages. The rules point to mosofin-protocol.md, 332 lines. Stage 2 points to gates.md, 140 lines. Stages 3 to 6 point to method.md, 289 lines. Stage 4 also points to edge-cases.md, 58 lines. Stage 5 also points to output.md, 40 lines. overview.md, 41 lines, and tools-and-glossary.md, 65 lines, are read when needed.">
+        <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>
+        <rect x="30" y="20" width="270" height="380" rx="10" fill="var(--mosofin-soft)" stroke="var(--mosofin)"/>
+        <text x="48" y="48" font-family="'IBM Plex Mono',monospace" font-size="11" letter-spacing="1.3" font-weight="600" fill="var(--mosofin)">SKILL.MD · THE CARD · 130</text>
+        <g font-family="Archivo,sans-serif" font-size="13.5" fill="var(--ink)">
+          <text x="48" y="78" font-weight="600">Which invoices did each payment settle?</text>
+          <text x="48" y="112" font-weight="600">Rules that never bend</text>
+          <text x="48" y="152" font-weight="600">Stage 1 · Intake, questions A to F</text>
+          <text x="48" y="192">Stage 2 · Gates 0–3, Mosofin path</text>
+          <text x="48" y="232">Stage 3 · Open invoices, receipts</text>
+          <text x="48" y="272">Stage 4 · Match, then exceptions</text>
+          <text x="48" y="312">Stage 5 · Entries, bank tie, present</text>
+          <text x="48" y="352">Stage 6 · Offer to save</text>
+        </g>
+        <line x1="44" y1="132" x2="286" y2="132" stroke="var(--mosofin)" stroke-opacity=".35"/>
+        <g font-family="'IBM Plex Mono',monospace" font-size="12">
+<g><rect x="580" y="24" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="24" width="210" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="49" fill="var(--ink)">mosofin-protocol.md</text><text x="878" y="49" text-anchor="end" fill="var(--faint)">332</text></g>
+<g><rect x="580" y="78" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="78" width="89" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="103" fill="var(--ink)">gates.md</text><text x="878" y="103" text-anchor="end" fill="var(--faint)">140</text></g>
+<g><rect x="580" y="132" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="132" width="183" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="157" fill="var(--ink)">method.md</text><text x="878" y="157" text-anchor="end" fill="var(--faint)">289</text></g>
+<g><rect x="580" y="186" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="186" width="37" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="211" fill="var(--ink)">edge-cases.md</text><text x="878" y="211" text-anchor="end" fill="var(--faint)">58</text></g>
+<g><rect x="580" y="240" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="240" width="25" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="265" fill="var(--ink)">output.md</text><text x="878" y="265" text-anchor="end" fill="var(--faint)">40</text></g>
+<g><rect x="580" y="294" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="294" width="26" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="319" fill="var(--ink)">overview.md</text><text x="878" y="319" text-anchor="end" fill="var(--faint)">41</text></g>
+<g><rect x="580" y="348" width="310" height="40" rx="7" fill="var(--panel)" stroke="var(--rule-strong)"/><rect x="580" y="348" width="41" height="40" rx="7" fill="var(--mosofin-soft)"/><text x="594" y="373" fill="var(--ink)">tools-and-glossary.md</text><text x="878" y="373" text-anchor="end" fill="var(--faint)">65</text></g>
+        </g>
+        <g stroke="var(--faint)" stroke-width="1.3" fill="none" marker-end="url(#a1)">
+          <path d="M300 108 C440 108 440 44 576 44"/>
+          <path d="M300 188 C440 188 440 98 576 98"/>
+          <path d="M300 228 C440 228 440 152 576 152"/>
+          <path d="M300 268 C440 268 440 206 576 206"/>
+          <path d="M300 308 C440 308 440 260 576 260"/>
+        </g>
+        <text x="440" y="408" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12.5" fill="var(--muted)">overview.md and tools-and-glossary.md: read when a user asks why, or for a tool name or a term</text>
+      </svg>
+    </div>
+    <figcaption>The card loads every time. Each stage points to one file. <b>method.md</b> holds Steps 0 to 6 and the outputs. <b>edge-cases.md</b> holds 17 edge cases. <b>gates.md</b> holds Gates 0 to 3. Each bar uses the file's own line count from <code>wc -l</code> on bc4f4d0.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The run</h2>
+  <p class="sec-title">What the skill does, stage by stage</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage</th><th>What it asks or reads</th><th>What it computes</th><th>What it hands on</th><th>File</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Intake</td><td>Questions A to F in one message. The bank or lockbox file is blocking. On the upload path: one checklist, then a verdict on each file</td><td>Nothing. It reads back the plan and waits for a yes</td><td>The dates, the files, the policy, the unapplied cash account</td><td>SKILL.md</td></tr>
+      <tr><td>2 · Gates 0–3</td><td>Workspace and company file by name, the live tool list and each tool's policy, the company profile</td><td>The capability map</td><td>The tools it may call this run</td><td>gates.md</td></tr>
+      <tr><td>3 · Read and normalise</td><td>Open invoices, payments, deposits, credit memos and customers, in one batch</td><td>One shape for every receipt: payer, amount, date, references, trace number</td><td>Receipts ready to match</td><td>method.md Steps 0–1</td></tr>
+      <tr><td>4 · Match</td><td>The remittances</td><td>Six match levels, from invoice number to the research queue. Short-pays, overpays and unknown payers</td><td>A proposal and a match level for each receipt</td><td>method.md Steps 2–3, edge-cases.md</td></tr>
+      <tr><td>5 · Entries and tie</td><td>The chart of accounts, and any deposit record</td><td>Balanced entries. Receipts against deposits by day, with timing, fees and split batches</td><td>Proposals, exceptions, research queue, tie result. Excel only on a yes</td><td>method.md Steps 4–5, output.md</td></tr>
+      <tr><td>6 · Save</td><td>An explicit yes, after the results</td><td>Nothing new</td><td>Payer names list, deduction policy and reason codes, accounts, escalation rule</td><td>method.md Step 6</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Source backing</h2>
+  <p class="sec-title">Every step, and what stands behind it</p>
+  <p style="color:var(--muted);font-size:15px">Numbers in brackets are the sources on the <a href="learn.html#sources" style="color:var(--mosofin)">learn page</a>. [1] Stripe API reference, the balance transaction. [2] IRS Publication 583.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What it does</th><th>What backs it</th><th>Kind</th></tr></thead>
+    <tbody>
+      <tr><td>Steps 1–3</td><td>Normalises, matches through six levels, handles exceptions</td><td>No outside authority. The match order is the skill's own</td><td><span class="kind">Skill rule</span></td></tr>
+      <tr><td>Step 5, fees</td><td>Treats the receipt as gross and the deposit as net</td><td>[1] Gross amount, fee and net</td><td><span class="kind auth">Authority</span></td></tr>
+      <tr><td>Step 5, the tie</td><td>Refuses to call a book-to-book tie a bank tie</td><td>[2] Reconcile the bank account each month</td><td><span class="kind auth">Authority</span> <span class="kind">Skill rule</span></td></tr>
+      <tr><td>Steps 4 and 6</td><td>Proposes entries, and saves decisions on a yes</td><td>No outside authority</td><td><span class="kind">Skill rule</span></td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:14.5px">MosoFin opened and read both sources on 30 Nov 2026 in a browser. The network filter of the work session blocks <code>curl</code> to these sites, so the check has no HTTP status code.</p>
+</section>
+
+<section>
+  <h2>Doubts found while writing</h2>
+  <p class="sec-title">Four points for the skill owner. None is fixed, because the pages do not change the skill</p>
+  <div class="findings">
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>An exact amount with an unknown payer</h3>
+      <p>D1. Level 2 of the match order is an exact amount to one invoice, and it is [auto]. The method gives no rule for a level-2 match when nobody can identify the payer. The fork's simulation and these pages treat it as a proposal for a person to approve, and hold the money in unapplied cash.</p>
+      <span class="where">references/method.md lines 96–97 · simulations/ar-cash-application-lockbox.json</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>Does a lockbox file count as the bank side?</h3>
+      <p>D2. Card question C asks for the bank or lockbox file. Step 5 defines the tie as receipts against deposits. With a lockbox file and no deposit report, the skill does not say whether the tie is done. The pages say it is not done.</p>
+      <span class="where">SKILL.md line 47 · references/method.md Step 5</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>No check that the open invoices are newer than the receipts</h3>
+      <p>D3. The sample receivables at 30 September still show the four invoices paid on 22 to 25 September as open. That tells the run that the receipts are not posted yet. No step asks the agent to check this.</p>
+      <span class="where">references/method.md Step 3 · samples/ar_aging_detail_2025-09-30.csv</span>
+    </div></div>
+    <div class="f low"><span class="sev">Low · open</span><div class="body">
+      <h3>The read-back example uses the sample</h3>
+      <p>D4. The read-back example in SKILL.md names Northbrook Trading, 22 to 26 September and the 50 write-off limit, which are the sample's company, dates and policy. A run on the sample can copy the example instead of reading the files.</p>
+      <span class="where">SKILL.md lines 77–80</span>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Passed</h2>
+  <p class="sec-title">What checked out</p>
+  <ul class="pass">
+    <li><span class="ok">PASS</span><span>The fork's simulation, round 2, ran on the upload path with the sample files. It found 3 of 3 expected findings, rejected the staff rota on its content, and applied and posted nothing.</span></li>
+    <li><span class="ok">PASS</span><span>MosoFin recomputed every figure on the pages on 30 Nov 2026 from the sample files. The five receipts add to 331,712. The applied and the unapplied amounts add back to the same total.</span></li>
+    <li><span class="ok">PASS</span><span>Ridgeway's 500 short-pay is the same damaged pallet that the deductions skill works. The two skills agree on the amount and the reason.</span></li>
+    <li><span class="ok">PASS</span><span>Every rule quoted on the learn page matches the fork's files word for word.</span></li>
+  </ul>
+  <h3 style="margin:0;font-size:18px">Not yet tested</h3>
+  <p style="color:var(--muted);font-size:14.5px">Nobody ran the skill live against a connected company file. The simulation used the upload path only, so Gates 0 to 3, the tool catalogue and the Mosofin tool names are not tested. The sample has no deposit record and no bank trace numbers. So no run can test the tie to the bank, the fees or the split batches. The save step is not tested.</p>
+</section>
+<footer>The skill is in the fork Travisliang001/mosofin-finance-skills, at skills/ar-cash-application-lockbox on main (bc4f4d0). The fork's simulation is in simulations/ar-cash-application-lockbox.md and .json. This page describes that version. It is internal.</footer>
+
+</div>
